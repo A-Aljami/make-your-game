@@ -354,47 +354,52 @@ class PlayPiece {
                 break;
         }
     }
-    //Rotate the current piece
-    rotate(){
+
+    // Rotate the current piece
+    rotate() {
         this.rotation += 1;
-        if (this.rotation > 3){
+        if (this.rotation > 3) {
             this.rotation = 0;
         }
         this.updatePoints();
     }
-    //show the current piece
-    show(){
-        for (let i = 0; i < this.pieces.length; i++){
-            this.pieces[i].show;
+
+    // Show the current piece
+    show() {
+        for (let i = 0; i < this.pieces.length; i++) {
+            this.pieces[i].show();
         }
-        for (let i = 0; i < this.nextPiece.length; i++){
-            this.nextPiece[i].show();
+        for (let i = 0; i < this.nextPieces.length; i++) {
+            this.nextPieces[i].show();
         }
     }
-     //commit the current shope to the grid
-        commitShape(){
-            for(let i = 0; i < this.pieces.length; i++){
-                gridPieces.push(this.pieces[i]);
-            }
-            this.resetPiece();
-            analyzeGrid();
-        }
-  }
 
-  // class for each square in a piece
-  class Square{
-    constructor(x, y, type){
+    // Commit the current shape to the grid
+    commitShape() {
+        for (let i = 0; i < this.pieces.length; i++) {
+            gridPieces.push(this.pieces[i]);
+        }
+        this.resetPiece();
+        analyzeGrid();
+    }
+}
+
+// Class for each square in a piece
+class Square {
+    constructor(x, y, type) {
         this.pos = createVector(x, y);
         this.type = type;
     }
-    // show the square
+
+    // Show the square
     show() {
         strokeWeight(2);
-        const colorDark  = '#092eld';
+        const colorDark = '#092e1d';
         const colorMid = colors[this.type];
+
         fill(colorMid);
         stroke(25);
-        rect(tis.pos.x, this.pos.y, gridSpace - 1, gridSpace - 1);
+        rect(this.pos.x, this.pos.y, gridSpace - 1, gridSpace - 1);
 
         noStroke();
         fill(255);
@@ -404,47 +409,51 @@ class PlayPiece {
         rect(this.pos.x + 6, this.pos.y + 20, 18, 2);
         rect(this.pos.x + 22, this.pos.y + 6, 2, 16);
     }
-  }
-  // Generate a pseudo-random number for the next piece
-  function pseudoRandom(previous){
+}
+
+// Generate a pseudo-random number for the next piece
+function pseudoRandom(previous) {
     let roll = Math.floor(Math.random() * 8);
-    if (roll == previous || roll == 7) {
-        roll == Math.floor(Math.random() * 7);
+    if (roll === previous || roll === 7) {
+        roll = Math.floor(Math.random() * 7);
     }
     return roll;
-  }
+}
 
-  // Analze the grid and clear lines if necessary
-  function analyzeGrid() {
-    score += 100;
+// Analyze the grid and clear lines if necessary
+function analyzeGrid() {
+    let score = 0;
     while (checkLines()) {
-         linesCleared += 1;
-    if (linesCleared % 10 === 0){
-        currentLevel += 1;
-        if (updateEveryCurrent > 2){
-            updateEveryCurrent -= 1;
+        score += 100;
+        linesCleared += 1;
+        if (linesCleared % 10 === 0) {
+            currentLevel += 1;
+            if (updateEveryCurrent > 2) {
+                updateEveryCurrent -= 10;
+            }
         }
     }
-    }
-    if (score > 100){
-        score *=2;
+    if (score > 100) {
+        score *= 2;
     }
     currentScore += score;
-  }
-  // chenck
-  function checkLines(){
-    for (let y = 0; y < height; y += gridSpace){
+}
+
+// Check if there are any complete lines in the grid
+function checkLines() {
+    for (let y = 0; y < height; y += gridSpace) {
         let count = 0;
-        for (let i = 0; i < gridPieces.length; i++){
-            if (gridPieces[i].pos.y === y){
-                count ++;
+        for (let i = 0; i < gridPieces.length; i++) {
+            if (gridPieces[i].pos.y === y) {
+                count++;
             }
         }
         if (count === 10) {
             // Remove the pieces at this y-coordinate
             gridPieces = gridPieces.filter(piece => piece.pos.y !== y);
-            for (let i =0; i < gridPieces.length; i++){
-                if (gridPieces[i].pos.y < y){
+            // Move down the pieces above this y-coordinate
+            for (let i = 0; i < gridPieces.length; i++) {
+                if (gridPieces[i].pos.y < y) {
                     gridPieces[i].pos.y += gridSpace;
                 }
             }
@@ -452,27 +461,33 @@ class PlayPiece {
         }
     }
     return false;
-  }
-  class Worker{
-    constructor(y, amount){
+}
+
+// Class for the grid worker
+class Worker {
+    constructor(y, amount) {
         this.amountActual = 0;
         this.amountTotal = amount;
         this.yVal = y;
     }
-    work(){
-        if (this.amountActual , this.amountTotal){
-            for (let j = 0; j < gridPieces.length; j++){
-                if (gridPieces[j].pos.y < y){
+
+    // Perform work on the grid
+    work() {
+        if (this.amountActual < this.amountTotal) {
+            for (let j = 0; j < gridPieces.length; j++) {
+                if (gridPieces[j].pos.y < y) {
                     gridPieces[j].pos.y += 5;
                 }
             }
-            this.amountActual +=5;
+            this.amountActual += 5;
         } else {
             gridWorkers.shift();
         }
     }
-  }
-  function resetGame(){
+}
+
+// Reset the game state
+function resetGame() {
     fallingPiece = new PlayPiece();
     fallingPiece.resetPiece();
     gridPieces = [];
@@ -487,5 +502,4 @@ class PlayPiece {
     fallSpeed = gridSpace * 0.5;
     pauseGame = false;
     gameOver = false;
-    
-  }
+}
