@@ -1,10 +1,165 @@
-@import url('https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
+/* Body Styling */
+body {
+  background-color: black;
+  display: flex;
+  justify-content: center; /* Centers horizontally */
+  align-items: center; /* Centers vertically */
+  height: 100vh; /* Full viewport height */
+  margin: 0; /* Remove default body margins */
+  overflow: hidden; /* Prevent scrollbars */
+}
 
-body{
-    margin: 0;
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
+h3 {
+  color: white;
+}
+
+/* Grid Styling */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    28,
+    20px
+  ); /* 28 columns (based on layout width) */
+  grid-template-rows: repeat(
+    28,
+    20px
+  ); /* 28 rows (calculated from layout length) */
+  width: 560px; /* 28 * 20px */
+  height: 560px; /* Match columns */
+  border: 3px solid black;
+  background-color: black; /* Classic arcade black background */
+}
+
+/* Grid Cell Styling */
+.grid div {
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#scoreboard {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  color: white;
+  font-size: 18px;
+}
+
+/* Scoreboard Horizontal Styling */
+.scoreboard-horizontal {
+  display: flex;
+  justify-content: space-between; /* Spread items evenly */
+  align-items: center; /* Align items vertically */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%; /* Full width of the container */
+  background-color: rgba(0, 0, 0, 0.9); /* Dark background for visibility */
+  color: white; /* White text */
+  padding: 5px 20px; /* Spacing for readability */
+  font-family: Arial, sans-serif; /* Clean font */
+  font-size: 16px; /* Adjust for visibility */
+  border-bottom: 2px solid #ffffff; /* Add a bottom border for separation */
+  box-sizing: border-box; /* Include padding in width */
+  white-space: nowrap; /* Prevent text from wrapping to the next line */
+}
+
+/* Individual Scoreboard Items */
+.score-item {
+  display: flex;
+  flex-direction: column; /* Stack label and value vertically */
+  align-items: center; /* Center align both label and value */
+  flex: 1; /* Equal space for all items */
+  text-align: center;
+}
+
+/* Styling for labels and values */
+.score-item .label {
+  font-size: 14px; /* Slightly smaller text for labels */
+  font-weight: normal; /* Regular weight for labels */
+}
+
+.score-item .value {
+  font-size: 18px; /* Slightly larger text for values */
+  font-weight: bold; /* Emphasize the values */
+}
+
+#pause-menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  z-index: 10;
+}
+
+#pause-menu.hidden {
+  display: none;
+}
+
+
+#pause-menu button {
+  display: block;
+  margin: 10px auto;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Dot Styling */
+.pac-dot {
+  width: 8px;
+  height: 8px;
+  background-color: white;
+  border-radius: 50%;
+}
+
+/* Wall Styling */
+.wall {
+  background-color: #0033cc; /* Pac-Man blue walls */
+  border: 1px solid #000; /* Black outline for walls */
+}
+
+/* Power Pellet Styling */
+.power-pellet {
+  background-color: rgb(237, 0, 0);
+  border-radius: 50%;
+  margin: 2px auto; /* Centered larger dots */
+  width: 12px;
+  height: 12px;
+}
+
+.blinky {
+  background: url("images/green.png") no-repeat center center;
+  background-size: contain;
+}
+
+.pinky {
+  background: url("images/pink.png") no-repeat center center;
+  background-size: contain;
+}
+
+.inky {
+  background: url("images/red.png") no-repeat center center;
+  background-size: contain;
+}
+
+.clyde {
+  background: url("images/yellow.png") no-repeat center center;
+  background-size: contain;
+}
+
+.pac-man {
+  background: url("images/pacman.png") no-repeat center center;
+  background-size: contain;
+  width: 20px;
+  height: 20px;
+  transform: rotate(0deg); /* Default rotation */
 }
