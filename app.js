@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const startScreen = document.getElementById("start-screen");
+  const startButton = document.getElementById("start-button");
   const timerDisplay = document.getElementById("timer");
   const scoreDisplay = document.getElementById("score");
   const livesDisplay = document.getElementById("lives");
@@ -14,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let timeElapsed = 0;
   let score = 0;
   let lives = 3;
+  let flashInterval;
 
   const grid = document.querySelector(".grid");
 
@@ -31,8 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
     0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1,
     1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 4, 1, 1, 1, 2, 2, 1, 1,
-    1, 4, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 4, 1, 2, 2, 2,
-    2, 2, 2, 1, 4, 1, 1, 0, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 0, 0, 0, 4, 1,
+    1, 4, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 4, 4, 2, 2, 2,
+    2, 2, 2, 4, 4, 1, 1, 0, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 0, 0, 0, 4, 1,
     2, 2, 2, 2, 2, 2, 1, 4, 0, 0, 0, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 0, 1,
     1, 4, 1, 2, 2, 2, 2, 2, 2, 1, 4, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 0, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -57,6 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 2 - ghost-lair
   // 3 - power-pellet
   // 4 - empty
+  // 5 - exit for ghost
 
   const squares = [];
 
@@ -92,7 +96,9 @@ document.addEventListener("DOMContentLoaded", () => {
     isPaused = true;
     clearInterval(timerInterval);
     ghosts.forEach((ghost) => clearInterval(ghost.timerId)); // Stop all ghost movements
-    document.removeEventListener("keydown", movePacman); // Disable Pac-Man movement
+    document.removeEventListener("keydown", handleDirectionInput); // Disable direction input
+    clearInterval(movementInterval); // Stop Pac-Man's continuous movement
+    movementInterval = null;
     pauseMenu.classList.remove("hidden");
   }
 
@@ -101,7 +107,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isPaused) return; // Avoid redundant actions if already running
     isPaused = false;
     ghosts.forEach((ghost) => moveGhost(ghost)); // Resume ghost movements
-    document.addEventListener("keydown", movePacman); // Re-enable Pac-Man movement
+    document.addEventListener("keydown", handleDirectionInput); // Re-enable direction input
+    if (currentDirection) {
+      movementInterval = setInterval(movePacman, movementSpeed); // Resume Pac-Man's movement if needed
+    }
     pauseMenu.classList.add("hidden");
     startTimer();
   }
@@ -202,79 +211,66 @@ document.addEventListener("DOMContentLoaded", () => {
   createBoard();
 
   // Create Characters
-  // Draw Pac-Man onto the board
   let pacmanCurrentIndex = 490;
-  let currentDirection = "right"; // Default direction
-  let isThrottled = false; // Throttle flag
+  let currentDirection = null; // No initial direction
+  let movementInterval = null; // Timer for continuous movement
+  const movementSpeed = 180; // Movement speed: 500ms per index
 
   squares[pacmanCurrentIndex].classList.add("pac-man");
 
   // Move Pac-Man
-  function movePacman(e) {
-    if (isPaused || isThrottled) return; // Do nothing if the game is paused or throttled
-
-    // Set throttle flag to prevent immediate re-trigger
-    isThrottled = true;
-    setTimeout(() => (isThrottled = false), 150); // Throttle for 150ms
+  function movePacman() {
+    if (isPaused || !currentDirection) return; // Do nothing if paused or no direction
 
     // Remove Pac-Man from the current square
     squares[pacmanCurrentIndex].classList.remove("pac-man");
 
-    // Determine the new position and direction based on the key press
-    switch (e.key) {
-      case "ArrowLeft":
+    // Determine the new position based on the current direction
+    let newIndex = pacmanCurrentIndex;
+    switch (currentDirection) {
+      case "left":
         if (
           pacmanCurrentIndex % width !== 0 && // Not at the left edge
-          !squares[pacmanCurrentIndex - 1].classList.contains("wall") &&
-          !squares[pacmanCurrentIndex - 1].classList.contains("ghost-lair")
+          !squares[pacmanCurrentIndex - 1].classList.contains("wall")
         ) {
-          pacmanCurrentIndex -= 1;
-          currentDirection = "left";
+          newIndex = pacmanCurrentIndex - 1;
         }
-        if (pacmanCurrentIndex - 1 === 363) {
-          pacmanCurrentIndex = 391;
-        }
+        if (pacmanCurrentIndex - 1 === 363) newIndex = 391; // Wrap around tunnel
         break;
-      case "ArrowUp":
+      case "up":
         if (
           pacmanCurrentIndex - width >= 0 && // Not at the top edge
-          !squares[pacmanCurrentIndex - width].classList.contains("wall") &&
-          !squares[pacmanCurrentIndex - width].classList.contains("ghost-lair")
+          !squares[pacmanCurrentIndex - width].classList.contains("wall")
         ) {
-          pacmanCurrentIndex -= width;
-          currentDirection = "up";
+          newIndex = pacmanCurrentIndex - width;
         }
         break;
-      case "ArrowRight":
+      case "right":
         if (
           pacmanCurrentIndex % width < width - 1 && // Not at the right edge
-          !squares[pacmanCurrentIndex + 1].classList.contains("wall") &&
-          !squares[pacmanCurrentIndex + 1].classList.contains("ghost-lair")
+          !squares[pacmanCurrentIndex + 1].classList.contains("wall")
         ) {
-          pacmanCurrentIndex += 1;
-          currentDirection = "right";
+          newIndex = pacmanCurrentIndex + 1;
         }
-        if (pacmanCurrentIndex + 1 === 392) {
-          pacmanCurrentIndex = 364;
-        }
+        if (pacmanCurrentIndex + 1 === 392) newIndex = 364; // Wrap around tunnel
         break;
-      case "ArrowDown":
+      case "down":
         if (
           pacmanCurrentIndex + width < width * width && // Not at the bottom edge
-          !squares[pacmanCurrentIndex + width].classList.contains("wall") &&
-          !squares[pacmanCurrentIndex + width].classList.contains("ghost-lair")
+          !squares[pacmanCurrentIndex + width].classList.contains("wall")
         ) {
-          pacmanCurrentIndex += width;
-          currentDirection = "down";
+          newIndex = pacmanCurrentIndex + width;
         }
         break;
     }
+
+    pacmanCurrentIndex = newIndex;
 
     // Add Pac-Man to the new square
     const pacmanSquare = squares[pacmanCurrentIndex];
     pacmanSquare.classList.add("pac-man");
 
-    // Rotate Pac-Man based on the current direction
+    // Rotate Pac-Man for the current direction
     switch (currentDirection) {
       case "right":
         pacmanSquare.style.transform = "rotate(0deg)";
@@ -297,32 +293,162 @@ document.addEventListener("DOMContentLoaded", () => {
     checkForWin();
   }
 
-  // Listen for key presses to move Pac-Man
-  document.addEventListener("keydown", movePacman);
+  function handleDirectionInput(e) {
+    if (isPaused) return; // Do nothing if the game is paused
+
+    switch (e.key) {
+      case "ArrowLeft":
+        startMovement("left");
+        break;
+      case "ArrowUp":
+        startMovement("up");
+        break;
+      case "ArrowRight":
+        startMovement("right");
+        break;
+      case "ArrowDown":
+        startMovement("down");
+        break;
+    }
+  }
+
+  // Start continuous movement in the specified direction
+  function startMovement(direction) {
+    if (currentDirection === direction) return; // Prevent restarting the same direction
+    currentDirection = direction;
+
+    if (!movementInterval) {
+      movePacman(); // Move immediately on direction start
+      movementInterval = setInterval(movePacman, movementSpeed); // Continue moving at intervals
+    }
+  }
+
+  // Stop continuous movement
+  function stopMovement() {
+    clearInterval(movementInterval);
+    movementInterval = null;
+    currentDirection = null;
+  }
+
+  // Listen for key presses to start movement
+  document.addEventListener("keydown", (e) => {
+    if (isPaused) return; // Do nothing if the game is paused
+
+    switch (e.key) {
+      case "ArrowLeft":
+        startMovement("left");
+        break;
+      case "ArrowUp":
+        startMovement("up");
+        break;
+      case "ArrowRight":
+        startMovement("right");
+        break;
+      case "ArrowDown":
+        startMovement("down");
+        break;
+    }
+  });
+
+  // Listen for key releases to stop movement
+  document.addEventListener("keyup", (e) => {
+    const directionKeys = ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"];
+    if (directionKeys.includes(e.key)) {
+      stopMovement();
+    }
+  });
 
   //what happens when you eat a pac-dot
   function pacDotEaten() {
     if (squares[pacmanCurrentIndex].classList.contains("pac-dot")) {
       score++;
       scoreDisplay.innerHTML = score;
+
+      // Remove the pac-dot permanently
+      layout[pacmanCurrentIndex] = 4; // Mark the square as empty in the layout
       squares[pacmanCurrentIndex].classList.remove("pac-dot");
+
+      checkForWin();
     }
   }
-
-  //what happens when you eat a power-pellet
   function powerPelletEaten() {
     if (squares[pacmanCurrentIndex].classList.contains("power-pellet")) {
       score += 10;
       scoreDisplay.innerHTML = score;
-      ghosts.forEach((ghost) => (ghost.isScared = true));
-      setTimeout(unScareGhosts, 10000);
+
+      // Make ghosts scared and start flashing
+      ghosts.forEach((ghost) => {
+        ghost.state = "scared";
+        squares[ghost.currentIndex].classList.add("scared-ghost");
+      });
+
+      // Start flashing effect
+      startFlashing();
+
+      // Change the timer to red
+      const timerDisplay = document.getElementById("timer");
+      timerDisplay.style.color = "red";
+
+      // Remove the power pellet permanently
+      layout[pacmanCurrentIndex] = 4; // Mark the square as empty in the layout
       squares[pacmanCurrentIndex].classList.remove("power-pellet");
+
+      // Set a timeout to revert the timer and un-scare ghosts after 10 seconds
+      setTimeout(() => {
+        timerDisplay.style.color = ""; // Revert to default color
+        unScareGhosts();
+      }, 10000); // 10 seconds
     }
   }
 
-  //make the ghosts stop flashing
+  function startFlashing() {
+    let flashOn = true; // Track flashing state
+
+    // Clear any existing flashing interval to avoid conflicts
+    clearInterval(flashInterval);
+
+    // Start a new flashing interval
+    flashInterval = setInterval(() => {
+      ghosts.forEach((ghost) => {
+        if (ghost.state === "scared") {
+          const ghostSquare = squares[ghost.currentIndex];
+
+          // Toggle flashing class
+          if (flashOn) {
+            ghostSquare.classList.add("flashing");
+          } else {
+            ghostSquare.classList.remove("flashing");
+          }
+        }
+      });
+      flashOn = !flashOn; // Toggle flashing state
+    }, 300); // Flash every 300ms
+
+    // Stop flashing automatically after 10 seconds
+    setTimeout(() => {
+      clearInterval(flashInterval); // Clear the flashing interval
+    }, 10000); // 10 seconds
+  }
+
   function unScareGhosts() {
-    ghosts.forEach((ghost) => (ghost.isScared = false));
+    clearInterval(flashInterval); // Stop flashing effect
+    ghosts.forEach((ghost) => {
+      ghost.state = "normal"; // Reset ghost state to normal
+      squares[ghost.currentIndex].classList.remove("scared-ghost", "flashing"); // Remove visual effects
+    });
+  }
+
+  function eatGhost(ghost) {
+    score += 200;
+    scoreDisplay.innerHTML = score;
+    squares[ghost.currentIndex].classList.remove(
+      ghost.className,
+      "ghost",
+      "scared-ghost"
+    );
+    ghost.currentIndex = ghost.startIndex;
+    squares[ghost.currentIndex].classList.add(ghost.className, "ghost");
+    ghost.state = "normal";
   }
 
   // Create ghosts using Constructor
@@ -333,6 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
       this.speed = speed;
       this.currentIndex = startIndex;
       this.timerId = NaN;
+      this.state = "normal"; // 'normal' or 'scared'
     }
   }
 
@@ -355,17 +482,36 @@ document.addEventListener("DOMContentLoaded", () => {
     let direction = directions[Math.floor(Math.random() * directions.length)];
 
     ghost.timerId = setInterval(() => {
-      // Check if the next square is valid
+      // Check if the next square is valid for the ghost
       if (
-        !squares[ghost.currentIndex + direction].classList.contains("wall") &&
-        !squares[ghost.currentIndex + direction].classList.contains("ghost")
+        !squares[ghost.currentIndex + direction].classList.contains("wall") && // Not a wall
+        !squares[ghost.currentIndex + direction].classList.contains("ghost") // Not occupied by another ghost
       ) {
         // Remove ghost's class from the current square
-        squares[ghost.currentIndex].classList.remove(ghost.className, "ghost");
+        squares[ghost.currentIndex].classList.remove(
+          ghost.className,
+          "ghost",
+          "scared-ghost",
+          "flashing"
+        );
+
+        // Only restore pac-dots or power-pellets if they were in the layout
+        if (layout[ghost.currentIndex] === 0) {
+          squares[ghost.currentIndex].classList.add("pac-dot");
+        } else if (layout[ghost.currentIndex] === 3) {
+          squares[ghost.currentIndex].classList.add("power-pellet");
+        }
 
         // Move ghost to the next square
         ghost.currentIndex += direction;
+
+        // Add ghost's class to the new square
         squares[ghost.currentIndex].classList.add(ghost.className, "ghost");
+
+        // If scared, add scared-ghost class
+        if (ghost.state === "scared") {
+          squares[ghost.currentIndex].classList.add("scared-ghost");
+        }
       } else {
         // Choose a new random direction if blocked
         direction = directions[Math.floor(Math.random() * directions.length)];
@@ -383,34 +529,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
   //check for a game over
   function checkForGameOver() {
-    if (
-      squares[pacmanCurrentIndex].classList.contains("ghost") &&
-      !squares[pacmanCurrentIndex].classList.contains("scared-ghost")
-    ) {
-      // Decrease lives
-      lives--;
+    ghosts.forEach((ghost) => {
+      if (pacmanCurrentIndex === ghost.currentIndex) {
+        if (ghost.state !== "scared") {
+          // Decrease lives
+          lives--;
 
-      // Update the scoreboard
-      updateScoreboard();
+          // Update the scoreboard
+          updateScoreboard();
 
-      if (lives <= 0) {
-        // Game over logic if no lives remain
-        ghosts.forEach((ghost) => clearInterval(ghost.timerId));
-        clearInterval(timerInterval);
-        document.removeEventListener("keyup", movePacman);
+          if (lives <= 0) {
+            // Game over logic if no lives remain
+            ghosts.forEach((ghost) => clearInterval(ghost.timerId));
+            clearInterval(timerInterval);
+            document.removeEventListener("keydown", handleDirectionInput);
 
-        setTimeout(() => {
-          alert("Game Over!"); // Game over message
-        }, 500);
-      } else {
-        // Restart Pac-Man and Ghosts without resetting the entire game
-        restartLevel();
+            setTimeout(() => {
+              alert("Game Over!"); // Game over message
+            }, 500);
+          } else {
+            // Restart Pac-Man and Ghosts without resetting the entire game
+            restartLevel();
+          }
+        } else {
+          // Handle scared ghost collision
+          eatGhost(ghost);
+        }
       }
-    }
+    });
   }
 
   function checkForWin() {
-    if (score >= 274) {
+    const remainingPacDots = squares.filter((square) =>
+      square.classList.contains("pac-dot")
+    );
+
+    if (remainingPacDots.length === 0) {
       // Stop all ghost movements
       ghosts.forEach((ghost) => clearInterval(ghost.timerId));
 
@@ -418,10 +572,10 @@ document.addEventListener("DOMContentLoaded", () => {
       clearInterval(timerInterval);
 
       // Disable Pac-Man movement
-      document.removeEventListener("keyup", movePacman);
+      document.removeEventListener("keydown", handleDirectionInput);
 
       // Display Win message
-      setTimeout(function () {
+      setTimeout(() => {
         alert("You have WON!");
       }, 500);
     }
