@@ -94,26 +94,35 @@ document.addEventListener("DOMContentLoaded", () => {
   function pauseGame() {
     if (isPaused) return; // Avoid redundant actions if already paused
     isPaused = true;
-    clearInterval(timerInterval);
+  
+    clearInterval(timerInterval); // Stop timer
+    clearInterval(flashInterval); // Stop ghost flashing
     ghosts.forEach((ghost) => clearInterval(ghost.timerId)); // Stop all ghost movements
     document.removeEventListener("keydown", handleDirectionInput); // Disable direction input
     clearInterval(movementInterval); // Stop Pac-Man's continuous movement
     movementInterval = null;
+  
     pauseMenu.classList.remove("hidden");
   }
+  
 
   // Resume game
   function resumeGame() {
     if (!isPaused) return; // Avoid redundant actions if already running
     isPaused = false;
+  
+    startFlashing(); // Resume ghost flashing
+    startTimer(); // Resume timer
     ghosts.forEach((ghost) => moveGhost(ghost)); // Resume ghost movements
     document.addEventListener("keydown", handleDirectionInput); // Re-enable direction input
+  
     if (currentDirection) {
       movementInterval = setInterval(movePacman, movementSpeed); // Resume Pac-Man's movement if needed
     }
+  
     pauseMenu.classList.add("hidden");
-    startTimer();
   }
+  
 
   function restartLevel() {
     // Remove Pac-Man and ghosts from their current positions
@@ -371,49 +380,82 @@ document.addEventListener("DOMContentLoaded", () => {
       checkForWin();
     }
   }
+
+  
   function powerPelletEaten() {
     if (squares[pacmanCurrentIndex].classList.contains("power-pellet")) {
       score += 10;
       scoreDisplay.innerHTML = score;
-
+  
       // Make ghosts scared and start flashing
       ghosts.forEach((ghost) => {
         ghost.state = "scared";
         squares[ghost.currentIndex].classList.add("scared-ghost");
       });
-
+  
       // Start flashing effect
       startFlashing();
-
+  
       // Change the timer to red
       const timerDisplay = document.getElementById("timer");
       timerDisplay.style.color = "red";
-
+  
       // Remove the power pellet permanently
       layout[pacmanCurrentIndex] = 4; // Mark the square as empty in the layout
       squares[pacmanCurrentIndex].classList.remove("power-pellet");
-
-      // Set a timeout to revert the timer and un-scare ghosts after 10 seconds
-      setTimeout(() => {
+  
+      // Manage the scared state timer
+      let remainingScaredTime = 10000; // 10 seconds
+      let scaredTimer = setTimeout(() => {
         timerDisplay.style.color = ""; // Revert to default color
         unScareGhosts();
-      }, 10000); // 10 seconds
+      }, remainingScaredTime);
+  
+      // Pause and resume scared timer with the game
+      const originalPauseGame = pauseGame;
+      const originalResumeGame = resumeGame;
+  
+      pauseGame = function () {
+        if (scaredTimer) {
+          clearTimeout(scaredTimer); // Pause scared timer
+          remainingScaredTime -= Date.now() - scaredTimerStartTime; // Calculate remaining time
+        }
+        clearInterval(flashInterval); // Stop flashing
+        originalPauseGame(); // Call original pause logic
+      };
+  
+      resumeGame = function () {
+        if (remainingScaredTime > 0) {
+          scaredTimerStartTime = Date.now();
+          scaredTimer = setTimeout(() => {
+            timerDisplay.style.color = ""; // Revert to default color
+            unScareGhosts();
+          }, remainingScaredTime); // Resume scared timer
+        }
+        startFlashing(); // Resume flashing
+        originalResumeGame(); // Call original resume logic
+      };
+  
+      // Store the start time of the scared timer
+      let scaredTimerStartTime = Date.now();
     }
   }
+  
 
   function startFlashing() {
+    if (isPaused) return; // Don't start if the game is paused
+  
     let flashOn = true; // Track flashing state
-
-    // Clear any existing flashing interval to avoid conflicts
-    clearInterval(flashInterval);
-
-    // Start a new flashing interval
+    clearInterval(flashInterval); // Clear any existing flashing interval to avoid conflicts
+  
     flashInterval = setInterval(() => {
+      if (isPaused) {
+        clearInterval(flashInterval); // Stop flashing if paused
+        return;
+      }
       ghosts.forEach((ghost) => {
         if (ghost.state === "scared") {
           const ghostSquare = squares[ghost.currentIndex];
-
-          // Toggle flashing class
           if (flashOn) {
             ghostSquare.classList.add("flashing");
           } else {
@@ -422,14 +464,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
       flashOn = !flashOn; // Toggle flashing state
-    }, 300); // Flash every 300ms
-
-    // Stop flashing automatically after 10 seconds
-    setTimeout(() => {
-      clearInterval(flashInterval); // Clear the flashing interval
-    }, 10000); // 10 seconds
+    }, 300);
   }
-
+  
   function unScareGhosts() {
     clearInterval(flashInterval); // Stop flashing effect
     ghosts.forEach((ghost) => {
