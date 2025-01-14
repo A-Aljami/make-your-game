@@ -302,25 +302,6 @@ document.addEventListener("DOMContentLoaded", () => {
     checkForWin();
   }
 
-  // function handleDirectionInput(e) {
-  //   if (isPaused) return; // Do nothing if the game is paused
-
-  //   switch (e.key) {
-  //     case "ArrowLeft":
-  //       startMovement("left");
-  //       break;
-  //     case "ArrowUp":
-  //       startMovement("up");
-  //       break;
-  //     case "ArrowRight":
-  //       startMovement("right");
-  //       break;
-  //     case "ArrowDown":
-  //       startMovement("down");
-  //       break;
-  //   }
-  // }
-
   // Start continuous movement in the specified direction
   function startMovement(direction) {
     if (currentDirection === direction) return; // Prevent restarting the same direction
