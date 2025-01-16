@@ -1,8 +1,8 @@
-import { checkForGameOver, checkForWin } from './gameplay.js';
+import { checkForGameOver, checkForWin } from "./gameplay.js";
 
 export function initializePacman(state) {
   state.pacmanCurrentIndex = 490; // Pac-Man's starting position
-  state.squares[state.pacmanCurrentIndex].classList.add('pac-man');
+  state.squares[state.pacmanCurrentIndex].classList.add("pac-man");
 }
 
 // Move Pac-Man
@@ -12,30 +12,42 @@ export function movePacman(state) {
   const { width, squares, pacmanCurrentIndex, layout } = state;
 
   // Remove Pac-Man from the current square
-  squares[pacmanCurrentIndex].classList.remove('pac-man');
+  squares[pacmanCurrentIndex].classList.remove("pac-man");
 
   // Determine the new position based on the current direction
   let newIndex = pacmanCurrentIndex;
   switch (state.currentDirection) {
-    case 'left':
-      if (pacmanCurrentIndex % width !== 0 && !squares[pacmanCurrentIndex - 1].classList.contains('wall')) {
+    case "left":
+      if (
+        pacmanCurrentIndex % width !== 0 &&
+        !squares[pacmanCurrentIndex - 1].classList.contains("wall")
+      ) {
         newIndex = pacmanCurrentIndex - 1;
       }
       if (pacmanCurrentIndex - 1 === 363) newIndex = 391; // Wrap around tunnel
       break;
-    case 'up':
-      if (pacmanCurrentIndex - width >= 0 && !squares[pacmanCurrentIndex - width].classList.contains('wall')) {
+    case "up":
+      if (
+        pacmanCurrentIndex - width >= 0 &&
+        !squares[pacmanCurrentIndex - width].classList.contains("wall")
+      ) {
         newIndex = pacmanCurrentIndex - width;
       }
       break;
-    case 'right':
-      if (pacmanCurrentIndex % width < width - 1 && !squares[pacmanCurrentIndex + 1].classList.contains('wall')) {
+    case "right":
+      if (
+        pacmanCurrentIndex % width < width - 1 &&
+        !squares[pacmanCurrentIndex + 1].classList.contains("wall")
+      ) {
         newIndex = pacmanCurrentIndex + 1;
       }
       if (pacmanCurrentIndex + 1 === 392) newIndex = 364; // Wrap around tunnel
       break;
-    case 'down':
-      if (pacmanCurrentIndex + width < width * width && !squares[pacmanCurrentIndex + width].classList.contains('wall')) {
+    case "down":
+      if (
+        pacmanCurrentIndex + width < width * width &&
+        !squares[pacmanCurrentIndex + width].classList.contains("wall")
+      ) {
         newIndex = pacmanCurrentIndex + width;
       }
       break;
@@ -46,21 +58,21 @@ export function movePacman(state) {
 
   // Add Pac-Man to the new square
   const pacmanSquare = squares[state.pacmanCurrentIndex];
-  pacmanSquare.classList.add('pac-man');
+  pacmanSquare.classList.add("pac-man");
 
   // Rotate Pac-Man for the current direction
   switch (state.currentDirection) {
-    case 'right':
-      pacmanSquare.style.transform = 'rotate(0deg)';
+    case "right":
+      pacmanSquare.style.transform = "rotate(0deg)";
       break;
-    case 'down':
-      pacmanSquare.style.transform = 'rotate(90deg)';
+    case "down":
+      pacmanSquare.style.transform = "rotate(90deg)";
       break;
-    case 'left':
-      pacmanSquare.style.transform = 'rotate(180deg)';
+    case "left":
+      pacmanSquare.style.transform = "rotate(180deg)";
       break;
-    case 'up':
-      pacmanSquare.style.transform = 'rotate(270deg)';
+    case "up":
+      pacmanSquare.style.transform = "rotate(270deg)";
       break;
   }
 
@@ -73,34 +85,45 @@ export function movePacman(state) {
 
 // Handle direction input
 export function handleDirectionInput(state, e) {
-    if (state.isPaused) return;
-  
-    switch (e.key) {
-      case 'ArrowLeft':
-        startMovement(state, 'left');
-        break;
-      case 'ArrowUp':
-        startMovement(state, 'up');
-        break;
-      case 'ArrowRight':
-        startMovement(state, 'right');
-        break;
-      case 'ArrowDown':
-        startMovement(state, 'down');
-        break;
-    }
+  if (state.isPaused) return;
+
+  switch (e.key) {
+    case "ArrowLeft":
+      startMovement(state, "left");
+      break;
+    case "ArrowUp":
+      startMovement(state, "up");
+      break;
+    case "ArrowRight":
+      startMovement(state, "right");
+      break;
+    case "ArrowDown":
+      startMovement(state, "down");
+      break;
   }
-  
+}
 
 // Start continuous movement in the specified direction
 function startMovement(state, direction) {
+  // Only change direction if it's different from current direction
   if (state.currentDirection === direction) return;
 
   state.currentDirection = direction;
 
+  // Clear any existing interval before starting a new one
+  if (state.movementInterval) {
+    clearInterval(state.movementInterval);
+    state.movementInterval = null;
+  }
+
+  movePacman(state); // Move immediately
+
+  // Only create new interval if one doesn't exist
   if (!state.movementInterval) {
-    movePacman(state); // Move immediately
-    state.movementInterval = setInterval(() => movePacman(state), state.movementSpeed);
+    state.movementInterval = setInterval(
+      () => movePacman(state),
+      state.movementSpeed
+    );
   }
 }
 
@@ -114,13 +137,13 @@ export function stopMovement(state) {
 // Eat pac-dot
 function pacDotEaten(state) {
   const { squares, pacmanCurrentIndex, layout } = state;
-  if (squares[pacmanCurrentIndex].classList.contains('pac-dot')) {
+  if (squares[pacmanCurrentIndex].classList.contains("pac-dot")) {
     state.score++;
     state.scoreDisplay.textContent = state.score;
 
     // Remove pac-dot permanently
     layout[pacmanCurrentIndex] = 4; // Mark the square as empty
-    squares[pacmanCurrentIndex].classList.remove('pac-dot');
+    squares[pacmanCurrentIndex].classList.remove("pac-dot");
   }
 }
 
@@ -128,18 +151,20 @@ function pacDotEaten(state) {
 function powerPelletEaten(state) {
   const { squares, pacmanCurrentIndex, layout, ghosts } = state;
 
-  if (squares[pacmanCurrentIndex].classList.contains('power-pellet')) {
+  if (squares[pacmanCurrentIndex].classList.contains("power-pellet")) {
     state.score += 10;
     state.scoreDisplay.textContent = state.score;
 
     // Scare ghosts
     ghosts.forEach((ghost) => {
-      ghost.state = 'scared';
-      squares[ghost.currentIndex].classList.add('scared-ghost');
+      ghost.state = "scared";
+      squares[ghost.currentIndex].classList.add("scared-ghost");
     });
 
     // Remove power pellet permanently
     layout[pacmanCurrentIndex] = 4;
-    squares[pacmanCurrentIndex].classList.remove('power-pellet');
+    squares[pacmanCurrentIndex].classList.remove("power-pellet");
   }
 }
+
+export { startMovement };
