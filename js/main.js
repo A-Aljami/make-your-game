@@ -1,0 +1,20 @@
+import { initializeState } from './state.js';
+import { createBoard } from './board.js';
+import { initializePacman } from './pacman.js';
+import { initializeGhosts } from './ghosts.js';
+import { setupGameplayListeners } from './gameplay.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize global state
+  const state = initializeState();
+
+  // Create the game board
+  createBoard(state);
+
+  // Initialize characters
+  initializePacman(state);
+  initializeGhosts(state);
+
+  // Setup game listeners and mechanics
+  setupGameplayListeners(state);
+});
