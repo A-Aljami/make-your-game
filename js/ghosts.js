@@ -1,4 +1,4 @@
-import { checkForGameOver } from './gameplay.js'; // Only import what's needed
+import { checkForGameOver } from "./gameplay.js"; // Only import what's needed
 
 // Ghost class definition
 export class Ghost {
@@ -8,23 +8,23 @@ export class Ghost {
     this.speed = speed;
     this.currentIndex = startIndex;
     this.timerId = null;
-    this.state = 'normal'; // 'normal' or 'scared'
+    this.state = "normal"; // 'normal' or 'scared'
   }
 }
 
 // Initialize ghosts and add them to the grid
 export function initializeGhosts(state) {
   const ghosts = [
-    new Ghost('blinky', 348, 250),
-    new Ghost('pinky', 376, 400),
-    new Ghost('inky', 351, 300),
-    new Ghost('clyde', 379, 500),
+    new Ghost("blinky", 348, 250),
+    new Ghost("pinky", 376, 400),
+    new Ghost("inky", 351, 300),
+    new Ghost("clyde", 379, 500),
   ];
 
   state.ghosts = ghosts;
 
   ghosts.forEach((ghost) => {
-    state.squares[ghost.currentIndex].classList.add(ghost.className, 'ghost');
+    state.squares[ghost.currentIndex].classList.add(ghost.className, "ghost");
     moveGhost(state, ghost); // Start moving each ghost
   });
 }
@@ -36,39 +36,44 @@ export function moveGhost(state, ghost) {
 
   ghost.timerId = setInterval(() => {
     if (
-      !state.squares[ghost.currentIndex + direction].classList.contains('wall') &&
-      !state.squares[ghost.currentIndex + direction].classList.contains('ghost')
+      !state.squares[ghost.currentIndex + direction].classList.contains(
+        "wall"
+      ) &&
+      !state.squares[ghost.currentIndex + direction].classList.contains("ghost")
     ) {
       // Remove ghost's current appearance
       state.squares[ghost.currentIndex].classList.remove(
         ghost.className,
-        'ghost',
-        'scared-ghost',
-        'flashing'
+        "ghost",
+        "scared-ghost",
+        "flashing"
       );
 
       // Restore pac-dots or power-pellets if present
       if (state.layout[ghost.currentIndex] === 0) {
-        state.squares[ghost.currentIndex].classList.add('pac-dot');
+        state.squares[ghost.currentIndex].classList.add("pac-dot");
       } else if (state.layout[ghost.currentIndex] === 3) {
-        state.squares[ghost.currentIndex].classList.add('power-pellet');
+        state.squares[ghost.currentIndex].classList.add("power-pellet");
       }
 
       // Move ghost to the new position
       ghost.currentIndex += direction;
-      state.squares[ghost.currentIndex].classList.add(ghost.className, 'ghost');
 
-      // If ghost is scared, add the scared-ghost class
-      if (ghost.state === 'scared') {
-        state.squares[ghost.currentIndex].classList.add('scared-ghost');
+      // Add ghost classes in the correct order
+      state.squares[ghost.currentIndex].classList.add("ghost");
+
+      // Add either scared-ghost or normal ghost class based on state
+      if (ghost.state === "scared") {
+        state.squares[ghost.currentIndex].classList.add("scared-ghost");
+      } else {
+        state.squares[ghost.currentIndex].classList.add(ghost.className);
       }
     } else {
-      // Choose a new random direction if blocked
       direction = directions[Math.floor(Math.random() * directions.length)];
     }
 
     // Check if Pac-Man and ghost collide
-    if (state.squares[ghost.currentIndex].classList.contains('pac-man')) {
+    if (state.squares[ghost.currentIndex].classList.contains("pac-man")) {
       checkForGameOver(state);
     }
   }, ghost.speed);
@@ -78,36 +83,28 @@ export function moveGhost(state, ghost) {
 export function startFlashing(state) {
   if (state.isPaused) return;
 
-  let flashOn = true;
   clearInterval(state.flashInterval);
 
-  state.flashInterval = setInterval(() => {
-    if (state.isPaused) {
-      clearInterval(state.flashInterval);
-      return;
-    }
+  // Set all ghosts to scared state
+  state.ghosts.forEach((ghost) => {
+    ghost.state = "scared";
+    const ghostSquare = state.squares[ghost.currentIndex];
+    ghostSquare.classList.remove(ghost.className);
+    ghostSquare.classList.add("scared-ghost");
+  });
 
-    state.ghosts.forEach((ghost) => {
-      if (ghost.state === 'scared') {
-        const ghostSquare = state.squares[ghost.currentIndex];
-        if (flashOn) {
-          ghostSquare.classList.add('flashing');
-        } else {
-          ghostSquare.classList.remove('flashing');
-        }
-      }
-    });
-
-    flashOn = !flashOn;
-  }, 300);
+  // Add timeout to return to normal after 10 seconds
+  setTimeout(() => {
+    unScareGhosts(state);
+  }, 10000);
 }
 
 // Reset ghosts to normal state
 export function unScareGhosts(state) {
-  clearInterval(state.flashInterval);
-
   state.ghosts.forEach((ghost) => {
-    ghost.state = 'normal';
-    state.squares[ghost.currentIndex].classList.remove('scared-ghost', 'flashing');
+    ghost.state = "normal";
+    const ghostSquare = state.squares[ghost.currentIndex];
+    ghostSquare.classList.remove("scared-ghost", "flashing");
+    ghostSquare.classList.add(ghost.className);
   });
 }

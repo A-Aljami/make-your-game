@@ -110,6 +110,15 @@ export function checkForGameOver(state) {
             alert("Game Over!");
           }, 500);
         } else {
+          // Reset ghost states when losing a life
+          state.ghosts.forEach((ghost) => {
+            ghost.state = "normal";
+            clearInterval(state.flashInterval);
+            state.squares[ghost.currentIndex].classList.remove(
+              "scared-ghost",
+              "flashing"
+            );
+          });
           restartLevel(state);
         }
       } else {

@@ -1,4 +1,5 @@
 import { checkForGameOver, checkForWin } from "./gameplay.js";
+import { startFlashing } from "./ghosts.js";
 
 export function initializePacman(state) {
   state.pacmanCurrentIndex = 490; // Pac-Man's starting position
@@ -156,10 +157,7 @@ function powerPelletEaten(state) {
     state.scoreDisplay.textContent = state.score;
 
     // Scare ghosts
-    ghosts.forEach((ghost) => {
-      ghost.state = "scared";
-      squares[ghost.currentIndex].classList.add("scared-ghost");
-    });
+    startFlashing(state);
 
     // Remove power pellet permanently
     layout[pacmanCurrentIndex] = 4;

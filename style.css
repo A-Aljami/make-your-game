@@ -16,8 +16,14 @@ h3 {
 /* Grid Styling */
 .grid {
   display: grid;
-  grid-template-columns: repeat(28, 20px); /* 28 columns (based on layout width) */
-  grid-template-rows: repeat(28, 20px); /* 28 rows (calculated from layout length) */
+  grid-template-columns: repeat(
+    28,
+    20px
+  ); /* 28 columns (based on layout width) */
+  grid-template-rows: repeat(
+    28,
+    20px
+  ); /* 28 rows (calculated from layout length) */
   width: 560px; /* 28 * 20px */
   height: 560px; /* Match columns */
   border: 3px solid black;
@@ -66,7 +72,6 @@ h3 {
   background: #0056b3;
 }
 
-
 #scoreboard {
   position: fixed;
   top: 10px;
@@ -81,7 +86,6 @@ h3 {
   font-size: 18px;
   transition: color 0.3s ease; /* Smooth transition for color changes */
 }
-
 
 /* Scoreboard Horizontal Styling */
 .scoreboard-horizontal {
@@ -220,4 +224,15 @@ h3 {
 .flashing {
   opacity: 0.5; /* Makes the ghost semi-transparent */
   z-index: 2; /* Ensure it stays above pac-dots and power-pellets */
+}
+
+/* Scared Ghost Styling */
+.scared-ghost {
+  background: url("images/sacred.png.png") no-repeat center center !important;
+  background-size: contain !important;
+}
+
+/* Ghost Flashing Effect */
+.scared-ghost.flashing {
+  opacity: 0.7;
 }
