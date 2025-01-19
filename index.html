@@ -8,7 +8,6 @@
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
-
     <!-- Game grid -->
     <div class="grid"></div>
 
@@ -33,7 +32,40 @@
       <h2>Pause Menu</h2>
       <button id="continue">Continue</button>
       <button id="restart">Restart</button>
-    </div>    
+    </div>
 
+    <!-- Scoreboard Modal -->
+    <div id="scoreboard-modal" class="hidden">
+      <div class="modal-content">
+        <h2>High Scores</h2>
+        <div id="player-rank"></div>
+        <table id="high-scores">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Name</th>
+              <th>Score</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="pagination">
+          <button id="prev-page">←</button>
+          <span id="page-info">Page 1/1</span>
+          <button id="next-page">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Name Input Modal -->
+    <div id="name-input-modal" class="hidden">
+      <div class="modal-content">
+        <h2>Game Over!</h2>
+        <p>Enter your name:</p>
+        <input type="text" id="player-name" maxlength="20" />
+        <button id="submit-score">Submit Score</button>
+      </div>
+    </div>
   </body>
 </html>

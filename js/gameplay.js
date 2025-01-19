@@ -2,6 +2,7 @@ import { updateScoreboard } from "./utils.js";
 import { restartLevel, restartGame } from "./state.js";
 import { startFlashing, moveGhost } from "./ghosts.js";
 import { movePacman, handleDirectionInput } from "./pacman.js";
+import { showNameInputModal } from "./scoreboard.js";
 
 export function setupGameplayListeners(state) {
   const continueButton = document.getElementById("continue");
@@ -106,9 +107,8 @@ export function checkForGameOver(state) {
           clearInterval(state.timerInterval);
           clearInterval(state.movementInterval);
 
-          setTimeout(() => {
-            alert("Game Over!");
-          }, 500);
+          // Show name input modal instead of alert
+          showNameInputModal(state);
         } else {
           // Reset ghost states when losing a life
           state.ghosts.forEach((ghost) => {
@@ -139,9 +139,8 @@ export function checkForWin(state) {
     clearInterval(state.timerInterval);
     clearInterval(state.movementInterval);
 
-    setTimeout(() => {
-      alert("You have WON!");
-    }, 500);
+    // Show name input modal instead of alert
+    showNameInputModal(state);
   }
 }
 
